@@ -1,21 +1,23 @@
 # PulseCore — Plano de desenvolvimento
 
-Este documento organiza o desenvolvimento do PulseCore em etapas progressivas. A ordem prioriza uma versão jogável antes da implementação de ferramentas avançadas e de recursos experimentais.
+Este documento organiza o desenvolvimento do PulseCore como um **Rhythm-driven Bullet Hell**: um jogo de ação em arena no qual os padrões de projéteis e as fases dos confrontos são sincronizados com a música. A ordem prioriza primeiro um combate funcional e responsivo; depois, integra a camada rítmica e os sistemas avançados.
 
 ## Visão geral
 
 | Etapa | Foco | Resultado esperado |
 |---|---|---|
-| 1 | Preparação do projeto | Estrutura C++, CMake e SDL funcionando |
-| 2 | Janela, entrada e game loop | Aplicação interativa com atualização e renderização separadas |
-| 3 | Áudio e tempo de jogo | Música reproduzida e referência temporal confiável |
-| 4 | Notas e sistema de timing | Notas sincronizadas e avaliação das entradas |
-| 5 | Gameplay básico | Partida completa com pontuação, combos e resultado |
-| 6 | Beatmaps e seleção de músicas | Conteúdo carregado por arquivos e seleção antes da partida |
-| 7 | Identidade PulseCore | Canais rítmicos, estabilidade do núcleo e apresentação visual própria |
-| 8 | Áudio e feedback dinâmicos | Elementos sonoros e visuais reativos ao desempenho |
-| 9 | Sistemas avançados | Editor, replay, calibração e estatísticas |
-| 10 | Polimento e distribuição | Versão organizada, testada e documentada |
+| 1 | Preparação do projeto | Estrutura C++, CMake e SDL compilando |
+| 2 | Game loop e estrutura da aplicação | Janela, entrada, atualização, renderização e estados básicos |
+| 3 | Jogador e arena | Movimentação 2D e limites da área de jogo |
+| 4 | Sistema de projéteis | Projéteis e primeiros padrões de ataque |
+| 5 | Colisões e combate básico | Primeiro ciclo jogável de sobrevivência e dano |
+| 6 | Áudio e relógio musical | Reprodução de música e referência temporal confiável |
+| 7 | Encontros e ataques sincronizados | Eventos e padrões de projéteis alinhados à música |
+| 8 | Habilidades rítmicas e pontuação | Pulse/Parry, janelas de precisão e avaliação do jogador |
+| 9 | Chefes e identidade PulseCore | Confronto completo com fases e apresentação audiovisual própria |
+| 10 | Conteúdo e progressão | Seleção de músicas, encontros e dificuldades |
+| 11 | Sistemas avançados | Editor, replay, calibração e estatísticas |
+| 12 | Polimento e distribuição | Versão documentada, testada e reproduzível |
 
 ---
 
@@ -25,8 +27,8 @@ Este documento organiza o desenvolvimento do PulseCore em etapas progressivas. A
 
 ### Tarefas
 
-- Definir a versão de C++ utilizada.
-- Escolher entre SDL2 e SDL3, considerando documentação, disponibilidade e necessidades de áudio e entrada.
+- Definir a versão do padrão C++.
+- Escolher entre SDL2 e SDL3, considerando documentação, compatibilidade e necessidades de janela, entrada e áudio.
 - Configurar o CMake.
 - Criar a estrutura inicial de diretórios e arquivos.
 - Configurar a inclusão e o vínculo das dependências.
@@ -45,238 +47,303 @@ Uma pessoa deve conseguir clonar o repositório, seguir as instruções e compil
 
 ---
 
-## Etapa 2 — Janela, entrada e game loop
+## Etapa 2 — Game loop e estrutura da aplicação
 
-**Objetivo:** implementar a estrutura que mantém o jogo em execução e recebe as ações do jogador.
+**Objetivo:** implementar a estrutura responsável por manter o jogo em execução, processar entradas e organizar a atualização e a renderização.
 
 ### Tarefas
 
 - Criar o ciclo principal do jogo.
 - Processar eventos da SDL, incluindo fechamento da janela e comandos do teclado.
-- Separar a lógica de atualização da renderização.
-- Implementar controle de delta time para atualizações dependentes do tempo.
-- Definir uma primeira organização para estados do jogo, como menu e partida.
-- Exibir elementos simples na janela para validar a renderização.
+- Separar lógica de atualização e renderização.
+- Implementar controle de delta time para movimentação e simulação.
+- Definir estados iniciais, como menu, partida e tela de resultado.
+- Criar uma primeira camada de renderização 2D.
+- Definir uma organização inicial para os módulos centrais, sem antecipar abstrações desnecessárias.
 
 ### Entregáveis
 
 - Janela que permanece ativa até o encerramento solicitado.
 - Entrada de teclado detectada corretamente.
 - Atualização e renderização organizadas em etapas distintas.
+- Transição funcional entre estados básicos da aplicação.
 
 ### Critério de conclusão
 
-A aplicação deve responder aos eventos sem travar, permitir encerrar corretamente e manter a lógica do jogo independente da frequência de renderização.
+A aplicação deve responder aos eventos sem travar, permitir encerramento correto e manter a simulação independente da frequência de renderização.
 
 ---
 
-## Etapa 3 — Áudio e referência temporal
+## Etapa 3 — Jogador e arena
 
-**Objetivo:** estabelecer a reprodução musical e a fonte de tempo que será utilizada para sincronizar o gameplay.
+**Objetivo:** criar o espaço de jogo e permitir que o jogador se movimente de forma precisa dentro dele.
 
 ### Tarefas
 
-- Implementar carregamento e reprodução de um arquivo de áudio de teste.
-- Adicionar controles básicos de reprodução, pausa e retomada.
-- Investigar como a biblioteca de áudio escolhida informa a posição ou o tempo de reprodução.
-- Definir uma representação de tempo para o jogo.
-- Evitar que a posição das notas seja calculada apenas pela quantidade de frames transcorridos.
-- Criar testes simples para observar diferenças entre o tempo do jogo e a reprodução do áudio.
+- Definir dimensões e limites da arena.
+- Criar a representação visual provisória do jogador.
+- Implementar movimentação em duas dimensões.
+- Normalizar movimento diagonal para evitar velocidade maior nas diagonais.
+- Impedir que o jogador ultrapasse os limites da arena.
+- Definir uma hitbox própria para o jogador, separada de sua representação visual.
+- Implementar uma indicação visual da hitbox para testes, que poderá ser desativada posteriormente.
+- Ajustar velocidade e resposta dos controles.
+
+### Entregáveis
+
+- Arena funcional.
+- Jogador controlável por teclado.
+- Hitbox definida e visualizável durante testes.
+
+### Critério de conclusão
+
+O jogador deve se movimentar de maneira consistente em diferentes taxas de FPS, respeitar os limites da arena e possuir uma área de colisão independente do sprite ou forma exibida.
+
+---
+
+## Etapa 4 — Sistema de projéteis e padrões de ataque
+
+**Objetivo:** implementar a criação, movimentação e remoção de projéteis, além dos primeiros padrões característicos de Bullet Hell.
+
+### Tarefas
+
+- Definir os dados de um projétil: posição, direção, velocidade, raio ou forma de colisão e tempo de vida.
+- Implementar movimento baseado em vetores e delta time.
+- Criar um gerenciador de projéteis.
+- Implementar remoção de projéteis fora da arena ou expirados.
+- Criar padrões iniciais, como disparo direcionado, leque e disparo radial.
+- Experimentar padrões adicionais, como espirais e ondas, após validar os primeiros.
+- Separar a definição de um padrão de sua execução, para permitir reutilização.
+- Testar cenários com muitos projéteis simultâneos.
+
+### Entregáveis
+
+- Projéteis que podem ser criados, atualizados e removidos.
+- Pelo menos três padrões de ataque reutilizáveis.
+- Um emissor de projéteis de teste.
+
+### Critério de conclusão
+
+Os padrões devem funcionar independentemente da taxa de renderização. O sistema deve suportar uma quantidade crescente de projéteis sem erros de ciclo de vida ou acúmulo de objetos fora da arena.
+
+---
+
+## Etapa 5 — Colisões e combate básico
+
+**Objetivo:** transformar a movimentação e os projéteis em um primeiro ciclo de combate jogável.
+
+### Tarefas
+
+- Implementar detecção de colisão entre jogador e projéteis.
+- Definir vida, dano e condição de derrota.
+- Adicionar um breve período de invulnerabilidade após receber dano, caso faça sentido para o balanceamento.
+- Implementar reinício da partida.
+- Criar um inimigo ou emissor de teste que execute padrões em sequência.
+- Exibir indicadores básicos, como vida e estado do jogador.
+- Testar colisões nas bordas e em situações com muitos projéteis.
+
+### Entregáveis
+
+- Primeiro combate funcional.
+- Jogador capaz de receber dano e perder a partida.
+- Reinício funcional.
+- HUD provisória.
+
+### Critério de conclusão
+
+Deve ser possível iniciar uma partida de teste, desviar de ataques, receber dano, perder e reiniciar sem reiniciar o executável.
+
+---
+
+## Etapa 6 — Áudio e relógio musical
+
+**Objetivo:** integrar a reprodução musical e estabelecer uma referência temporal confiável para sincronizar os eventos do combate.
+
+### Tarefas
+
+- Definir a solução de áudio compatível com a versão da SDL escolhida.
+- Implementar carregamento e reprodução de uma música de teste.
+- Adicionar controles necessários para iniciar, pausar e retomar a reprodução durante o desenvolvimento.
+- Investigar como obter ou manter uma referência do tempo efetivo de reprodução.
+- Criar um componente responsável por fornecer o relógio musical ao restante do jogo.
+- Tratar pausa, retomada e encerramento da música sem perder a referência temporal.
+- Investigar compensação de latência e documentar as limitações iniciais.
 
 ### Entregáveis
 
 - Música reproduzida dentro da aplicação.
-- Controles básicos de áudio.
-- Componente responsável por fornecer o tempo musical ao restante do jogo.
+- Controles básicos de reprodução.
+- Relógio musical consultável pelos sistemas de gameplay.
 
 ### Critério de conclusão
 
-O jogo deve conseguir consultar uma referência temporal consistente durante a reprodução. A estratégia de sincronização e suas limitações devem estar documentadas.
+Os sistemas do jogo devem conseguir consultar uma referência temporal estável associada à reprodução musical. A estratégia de sincronização e suas limitações devem estar documentadas.
 
 ---
 
-## Etapa 4 — Notas e sistema de timing
+## Etapa 7 — Encontros e ataques sincronizados
 
-**Objetivo:** fazer notas aparecerem e serem julgadas de acordo com o momento correto da música.
+**Objetivo:** conectar o sistema de projéteis ao relógio musical para que os ataques façam parte da composição, em vez de apenas ocorrerem sobre a música.
 
 ### Tarefas
 
-- Definir a estrutura de dados de uma nota: canal, instante-alvo e tipo.
-- Criar uma representação inicial das pistas e das notas na tela.
-- Calcular a posição visual das notas a partir do tempo musical.
-- Detectar as entradas do jogador nos canais correspondentes.
-- Calcular a diferença entre o instante da entrada e o instante-alvo da nota.
-- Definir janelas de precisão para Perfect, Great, Good e Miss.
-- Tratar notas ignoradas, entradas antecipadas e entradas atrasadas.
+- Definir uma estrutura de evento de encontro, com instante musical, tipo de evento e parâmetros necessários.
+- Representar BPM, compasso e subdivisões rítmicas.
+- Definir referências a padrões de projéteis reutilizáveis.
+- Criar uma linha temporal que dispare eventos com base no relógio musical.
+- Sincronizar emissões de projéteis com batidas, contratempos e subdivisões.
+- Permitir mudanças de padrão e intensidade em momentos definidos da música.
+- Criar um encontro curto escrito manualmente para validar o formato.
+- Evitar que o agendamento dos ataques dependa do FPS ou de atrasos acumulados por frames.
 
 ### Entregáveis
 
-- Notas que percorrem as pistas de acordo com o tempo da música.
-- Detecção de acertos e erros.
-- Julgamento de precisão baseado na diferença temporal.
+- Formato inicial para descrever encontros musicais.
+- Eventos de ataque acionados pelo relógio musical.
+- Um encontro de teste no qual os padrões acompanham a música.
 
 ### Critério de conclusão
 
-A avaliação de uma entrada deve depender do erro temporal em relação à nota, e não do FPS. O comportamento deve continuar coerente em diferentes taxas de renderização.
+Ao executar o mesmo encontro em condições diferentes de FPS, os ataques devem permanecer alinhados aos mesmos instantes musicais. O sistema deve suportar pausas e retomadas de forma previsível.
 
 ---
 
-## Etapa 5 — Gameplay básico
+## Etapa 8 — Habilidades rítmicas e pontuação
 
-**Objetivo:** reunir áudio, notas e timing em uma partida completa, ainda sem depender das mecânicas experimentais do PulseCore.
+**Objetivo:** introduzir ações opcionais cuja eficácia depende do momento em que são executadas em relação à música.
 
 ### Tarefas
 
-- Implementar pontuação por acerto.
-- Criar sistema de combos.
-- Definir como erros e notas perdidas afetam a pontuação.
-- Exibir o julgamento recebido e os indicadores da partida.
-- Detectar o fim da música e encerrar a partida.
-- Criar uma tela de resultado com pontuação, precisão e maior combo.
-- Preparar uma música e um mapa simples para testes.
+- Escolher e implementar uma primeira habilidade, como Pulse (pulso defensivo) ou Parry (neutralização de projéteis próximos).
+- Definir se a habilidade é ativada por comando direto, carga ou janela de oportunidade.
+- Calcular o erro temporal entre a entrada e o instante rítmico esperado.
+- Definir janelas de avaliação, como Perfect, Great, Good e Miss.
+- Fazer a precisão afetar o resultado da habilidade sem tornar a sobrevivência dependente de acertar todas as batidas.
+- Implementar pontuação e combos associados às ações rítmicas.
+- Exibir feedback visual e sonoro para cada avaliação.
 
 ### Entregáveis
 
-- Uma partida completa do início ao fim.
-- Pontuação e combo atualizados durante o jogo.
-- Tela de resultado.
+- Pelo menos uma habilidade rítmica funcional.
+- Avaliação da precisão das ativações.
+- Pontuação e combo básicos.
 
 ### Critério de conclusão
 
-Deve ser possível iniciar uma música, jogar um mapa, receber julgamentos e consultar o resultado sem precisar reiniciar a aplicação.
+A habilidade deve responder de maneira consistente ao tempo musical. O jogador deve conseguir sobreviver usando movimentação e esquiva, enquanto a execução rítmica oferece vantagens e melhora a pontuação.
 
 ---
 
-## Etapa 6 — Beatmaps e seleção de músicas
+## Etapa 9 — Chefes e identidade PulseCore
 
-**Objetivo:** deixar de depender de notas definidas diretamente no código e permitir carregar diferentes conteúdos.
+**Objetivo:** transformar os sistemas construídos em um confronto completo e consolidar a identidade visual e mecânica do projeto.
 
 ### Tarefas
 
-- Definir um formato próprio e documentado para beatmaps.
-- Escolher um formato de serialização adequado, como JSON ou um formato textual simples.
-- Implementar leitura e validação dos arquivos.
-- Associar cada beatmap à música correspondente.
-- Representar BPM, compasso, dificuldade e dados das notas.
-- Criar uma tela simples de seleção de músicas e dificuldades.
-- Preparar mensagens de erro para arquivos ausentes ou inválidos.
+- Definir um primeiro chefe ou entidade central do confronto.
+- Criar uma máquina de estados para controlar fases e transições do chefe.
+- Associar cada fase a padrões de ataque e trechos da música.
+- Criar variações de ritmo e densidade dos projéteis entre as fases.
+- Definir uma direção visual baseada em energia, pulsos, frequências e ondas.
+- Desenvolver efeitos visuais sincronizados com batidas e eventos importantes.
+- Fazer o desempenho do jogador influenciar indicadores do núcleo ou efeitos de feedback, sem prejudicar a leitura dos projéteis.
+- Ajustar a dificuldade e a legibilidade dos padrões.
 
 ### Entregáveis
 
-- Carregamento de beatmaps externos.
-- Mais de uma música ou mapa disponível para seleção.
-- Validação básica dos dados carregados.
+- Um confronto completo com início, fases e encerramento.
+- Chefe com diferentes padrões de ataque.
+- Interface e efeitos visuais com identidade própria.
 
 ### Critério de conclusão
 
-Adicionar uma música ou dificuldade deve exigir a criação dos arquivos correspondentes, sem alterar a lógica central do gameplay.
+O confronto deve ser vencível ou resultar em derrota, apresentar mudanças perceptíveis entre as fases e demonstrar a integração entre música, ataques e habilidades rítmicas.
 
 ---
 
-## Etapa 7 — Identidade própria do PulseCore
+## Etapa 10 — Conteúdo e progressão
 
-**Objetivo:** introduzir a mecânica que diferencia o PulseCore de um jogo convencional de pistas e notas.
+**Objetivo:** permitir que o jogador escolha diferentes músicas e confrontos sem alterar o código do gameplay.
 
 ### Tarefas
 
-- Consolidar o conceito do núcleo energético como elemento central da interface.
-- Definir canais rítmicos associados a diferentes camadas musicais.
-- Representar visualmente cada canal e seu padrão.
-- Projetar o indicador de estabilidade do núcleo.
-- Definir como acertos, erros e sequências influenciam essa estabilidade.
-- Introduzir padrões rítmicos variados, como síncopes, pausas e subdivisões.
-- Testar a leitura dos diferentes canais sem sobrecarregar a interface.
+- Formalizar o formato dos arquivos de encontro e validar seus campos.
+- Separar dados de música, padrões, eventos, fases e parâmetros de dificuldade.
+- Criar uma tela de seleção de músicas ou confrontos.
+- Criar níveis de dificuldade com variações planejadas de padrões e ritmo.
+- Organizar os recursos em diretórios próprios.
+- Tratar arquivos ausentes, inválidos ou incompatíveis.
+- Preparar mais de um encontro de demonstração, respeitando as licenças dos recursos musicais.
 
 ### Entregáveis
 
-- Interface com identidade visual própria.
-- Canais rítmicos identificáveis.
-- Mecânica de estabilidade conectada ao desempenho do jogador.
+- Seleção funcional de conteúdo.
+- Carregamento de encontros externos.
+- Mais de um encontro ou nível de dificuldade.
 
 ### Critério de conclusão
 
-A mecânica de canais e estabilidade deve ter impacto compreensível na partida e não funcionar apenas como decoração visual.
+Adicionar um novo encontro deve depender principalmente de novos arquivos de dados e recursos, sem exigir alterações na lógica central de combate.
 
 ---
 
-## Etapa 8 — Áudio e feedback dinâmicos
+## Etapa 11 — Sistemas avançados
 
-**Objetivo:** fazer a resposta audiovisual reforçar a relação entre o desempenho do jogador e o estado do núcleo.
+**Objetivo:** desenvolver ferramentas que ampliem a criação de encontros, a análise e a precisão do jogo. Os itens desta etapa podem ser tratados como projetos menores e implementados em momentos diferentes.
 
-### Tarefas
+### 11.1 — Editor de encontros
 
-- Definir quais elementos visuais reagem ao desempenho.
-- Criar efeitos para sequências de acertos, erros e mudanças de estabilidade.
-- Investigar a reprodução ou ativação de camadas sonoras adicionais.
-- Garantir que alterações sonoras não prejudiquem a referência temporal principal.
-- Evitar efeitos excessivos que dificultem a leitura das notas.
+- Exibir uma linha temporal associada à música.
+- Permitir adicionar, remover e mover eventos.
+- Associar eventos a padrões de projéteis e fases.
+- Ajustar BPM, compasso, subdivisões e parâmetros de dificuldade.
+- Salvar e validar os arquivos de encontro.
 
-### Entregáveis
+**Resultado esperado:** criar e editar encontros sem modificar manualmente os arquivos ou o código do jogo.
 
-- Feedback audiovisual conectado aos eventos da partida.
-- Reações consistentes às mudanças de estabilidade.
+### 11.2 — Sistema de replay
 
-### Critério de conclusão
+- Registrar entradas do jogador com seus instantes.
+- Registrar a seleção de conteúdo e as configurações relevantes da partida.
+- Controlar sementes aleatórias quando houver padrões com variação procedural.
+- Salvar os dados em arquivo.
+- Reproduzir uma partida registrada e comparar resultados.
 
-Os efeitos devem melhorar a compreensão e a identidade da experiência sem prejudicar a sincronização ou a jogabilidade.
+**Resultado esperado:** reproduzir uma execução com comportamento consistente o suficiente para análise e depuração.
 
----
+### 11.3 — Calibração de latência
 
-## Etapa 9 — Sistemas avançados
-
-**Objetivo:** desenvolver ferramentas que ampliem a criação de conteúdo, a análise e a precisão do jogo.
-
-Esta etapa pode ser dividida em projetos menores. Os sistemas abaixo não precisam ser implementados todos de uma vez.
-
-### 9.1 — Editor de beatmaps
-
-- Exibir uma linha temporal da música.
-- Permitir adicionar, remover e mover notas.
-- Ajustar BPM, compasso, subdivisões e dificuldade.
-- Salvar e validar beatmaps no formato definido pelo projeto.
-
-**Resultado esperado:** criar e editar mapas sem modificar manualmente os arquivos.
-
-### 9.2 — Sistema de replay
-
-- Registrar entradas do jogador e seus instantes.
-- Salvar os dados da partida em arquivo.
-- Reproduzir uma partida registrada.
-- Comparar resultados entre execuções.
-
-**Resultado esperado:** reproduzir uma partida a partir dos dados registrados, com comportamento consistente.
-
-### 9.3 — Calibração de latência
-
-- Criar um procedimento de calibração de entrada.
-- Permitir ajustar a compensação de áudio e de comandos.
+- Criar um procedimento para avaliar o atraso percebido entre áudio e entrada.
+- Permitir ajustar a compensação de áudio e comandos.
 - Salvar as preferências do jogador.
 - Exibir orientações para realizar a calibração.
 
-**Resultado esperado:** permitir que o jogador ajuste a resposta do jogo ao próprio equipamento.
+**Resultado esperado:** permitir que o jogador ajuste a resposta das habilidades rítmicas ao próprio equipamento.
 
-### 9.4 — Estatísticas e recordes
+### 11.4 — Estatísticas e recordes
 
-- Salvar recordes por música e dificuldade.
-- Exibir precisão, pontuação, combo e distribuição dos julgamentos.
-- Apresentar gráficos ou resumos de desempenho.
+- Salvar resultados por música, confronto e dificuldade.
+- Exibir pontuação, precisão, dano recebido, tempo de sobrevivência e uso de habilidades.
+- Apresentar resumos ou gráficos de desempenho.
 
-**Resultado esperado:** consultar e comparar resultados de partidas anteriores.
+**Resultado esperado:** consultar e comparar partidas anteriores.
 
 ---
 
-## Etapa 10 — Polimento e distribuição
+## Etapa 12 — Polimento e distribuição
 
 **Objetivo:** preparar uma versão estável que outras pessoas consigam executar e avaliar.
 
 ### Tarefas
 
-- Revisar a organização das classes e dos módulos.
+- Revisar a organização dos módulos e das classes.
 - Remover código temporário e recursos de teste não utilizados.
 - Tratar erros de carregamento, áudio e arquivos.
 - Testar diferentes resoluções e taxas de renderização.
-- Verificar a sincronização em diferentes condições de execução.
-- Documentar controles, requisitos e instruções de compilação.
+- Verificar sincronização musical em diferentes condições de execução.
+- Avaliar o desempenho em cenários com muitos projéteis.
+- Revisar controles, legibilidade dos padrões e curva de dificuldade.
+- Documentar requisitos, controles e instruções de compilação.
 - Adicionar capturas de tela e um vídeo curto ao README.
 - Conferir as licenças dos recursos distribuídos com o jogo.
 
@@ -288,28 +355,31 @@ Esta etapa pode ser dividida em projetos menores. Os sistemas abaixo não precis
 
 ### Critério de conclusão
 
-Uma pessoa deve conseguir configurar, compilar e executar o jogo seguindo a documentação, além de compreender seus controles e funcionalidades.
+Uma pessoa deve conseguir configurar, compilar e executar o jogo seguindo a documentação, além de compreender seus controles e sistemas principais.
 
 ---
 
+## Primeiro marco jogável — MVP
+
+Para evitar que o escopo cresça antes de existir um jogo funcional, o primeiro MVP deve ser limitado ao seguinte:
+
+- Uma arena 2D.
+- Um personagem controlável.
+- Colisões, vida e condição de derrota.
+- Três padrões básicos de projéteis.
+- Uma música de teste.
+- Um encontro curto com ataques sincronizados à música.
+- Uma habilidade rítmica simples.
+- Uma tela de resultado com pontuação básica.
+
+O MVP estará concluído ao final da **Etapa 9**, mesmo que o confronto tenha apenas um chefe, uma música e conteúdo visual provisório. Editor, replay, seleção extensa de músicas e calibração não são requisitos para esse primeiro marco.
+
 ## Princípios técnicos para todo o desenvolvimento
 
-- **Tempo musical como referência:** a posição e o julgamento das notas devem usar o relógio de reprodução do áudio ou uma referência temporal cuidadosamente sincronizada a ele, não a contagem de frames.
-- **Separação de responsabilidades:** manter áudio, gameplay, renderização, entrada e carregamento de dados em componentes distintos.
-- **Conteúdo separado do código:** músicas, beatmaps e configurações devem ser armazenados em arquivos próprios.
+- **Música como referência temporal:** eventos musicais e ataques devem ser agendados a partir de um relógio associado à reprodução de áudio, não da contagem de frames.
+- **Simulação independente da renderização:** movimentação, projéteis e colisões não devem depender diretamente do FPS.
+- **Separação de responsabilidades:** manter áudio, entrada, renderização, combate, projéteis e carregamento de encontros em componentes distintos.
+- **Dados separados do código:** músicas, padrões, encontros e configurações devem ser armazenados em arquivos próprios sempre que possível.
+- **Aleatoriedade controlada:** padrões com variação procedural devem permitir registrar uma semente para facilitar testes e replays.
+- **Otimização guiada por medição:** testar cenários com muitos projéteis antes de adotar técnicas como object pooling; otimizar quando houver evidência de necessidade.
 - **Escopo incremental:** validar cada sistema isoladamente antes de combiná-lo com os demais.
-- **Dependências controladas:** manter o conjunto de bibliotecas pequeno e adicionar ferramentas opcionais somente quando houver necessidade clara.
-- **Conteúdo com licença adequada:** utilizar músicas e recursos próprios ou autorizados para uso e distribuição.
-
-## Primeira versão jogável (MVP)
-
-A primeira versão considerada jogável deve incluir, no mínimo:
-
-- Janela e game loop funcionais.
-- Reprodução de uma música.
-- Um beatmap carregado de arquivo.
-- Pistas e notas sincronizadas com a música.
-- Entrada de teclado e julgamentos de precisão.
-- Pontuação, combo e tela de resultado.
-
-O editor de beatmaps, o replay, os canais experimentais e a resposta musical dinâmica podem ficar para versões posteriores. O objetivo do MVP é validar primeiro a experiência fundamental de jogar no ritmo da música.
