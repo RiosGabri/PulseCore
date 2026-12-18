@@ -14,6 +14,7 @@ public:
 
 private:
     bool initialize();
+    bool processEvents(bool& running);
     void shutdown();
 
     SDL_Window* window_ = nullptr;

@@ -46,25 +46,33 @@ int Application::run() {
     }
 
     bool running = true;
-    SDL_Event event;
     int exit_code = EXIT_SUCCESS;
 
     while (running) {
-        if (SDL_WaitEvent(&event) == 0) {
-            std::cerr << "Falha ao aguardar eventos: " << SDL_GetError() << '\n';
+        if (!processEvents(running)) {
             exit_code = EXIT_FAILURE;
             break;
-        }
-
-        if (event.type == SDL_QUIT ||
-            (event.type == SDL_WINDOWEVENT &&
-             event.window.event == SDL_WINDOWEVENT_CLOSE)) {
-            running = false;
         }
     }
 
     shutdown();
     return exit_code;
+}
+
+bool Application::processEvents(bool& running) {
+    SDL_Event event;
+    if (SDL_WaitEvent(&event) == 0) {
+        std::cerr << "Falha ao aguardar eventos: " << SDL_GetError() << '\n';
+        return false;
+    }
+
+    if (event.type == SDL_QUIT ||
+        (event.type == SDL_WINDOWEVENT &&
+         event.window.event == SDL_WINDOWEVENT_CLOSE)) {
+        running = false;
+    }
+
+    return true;
 }
 
 void Application::shutdown() {
