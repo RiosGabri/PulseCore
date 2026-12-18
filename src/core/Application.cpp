@@ -66,10 +66,27 @@ bool Application::processEvents(bool& running) {
         return false;
     }
 
-    if (event.type == SDL_QUIT ||
-        (event.type == SDL_WINDOWEVENT &&
-         event.window.event == SDL_WINDOWEVENT_CLOSE)) {
+    switch (event.type) {
+    case SDL_QUIT:
         running = false;
+        break;
+    case SDL_WINDOWEVENT:
+        if (event.window.event == SDL_WINDOWEVENT_CLOSE) {
+            running = false;
+        }
+        break;
+    case SDL_KEYDOWN:
+        if (event.key.repeat == 0) {
+            std::cout << "Tecla pressionada: "
+                      << SDL_GetKeyName(event.key.keysym.sym) << '\n';
+        }
+        break;
+    case SDL_KEYUP:
+        std::cout << "Tecla solta: "
+                  << SDL_GetKeyName(event.key.keysym.sym) << '\n';
+        break;
+    default:
+        break;
     }
 
     return true;
