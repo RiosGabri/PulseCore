@@ -39,11 +39,43 @@ A prioridade é manter a experiência de Bullet Hell acessível e responsiva, us
 ## Tecnologias previstas
 
 - **C++** — linguagem principal.
-- **SDL2 ou SDL3** — janela, eventos, entrada e recursos de áudio.
+- **SDL2** — janela, eventos, entrada e recursos de áudio.
 - **CMake** — configuração e gerenciamento do processo de build.
 - **Dear ImGui** — opcional, para ferramentas internas de desenvolvimento, como inspeção de estados ou protótipos de edição.
 
-A escolha entre SDL2 e SDL3 será feita no início da implementação, considerando documentação, compatibilidade e necessidades do projeto.
+## Compilação
+
+### Pré-requisitos
+
+- Um compilador C++ com suporte a C++17.
+- CMake 3.16 ou superior.
+- SDL2 e seus arquivos de desenvolvimento.
+
+No Ubuntu ou Debian, instale as dependências com:
+
+```sh
+sudo apt update
+sudo apt install build-essential cmake libsdl2-dev
+```
+
+### Configurar e compilar
+
+Na raiz do repositório, gere os arquivos de build e compile o executável:
+
+```sh
+cmake -S . -B build
+cmake --build build
+```
+
+### Executar
+
+No Linux, inicie o programa com:
+
+```sh
+./build/PulseCore
+```
+
+Uma janela de 800 × 600 será aberta. Feche a janela para encerrar o programa.
 
 ## Desenvolvimento
 
@@ -53,7 +85,7 @@ Consulte [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md) para ver os objetivos, ent
 
 ## Status
 
-**Planejamento.** As funcionalidades e tecnologias descritas representam o escopo pretendido e não indicam recursos já implementados.
+**Base inicial.** O projeto configura e compila com CMake e SDL2 e abre uma janela básica. As demais funcionalidades descritas continuam planejadas.
 
 ## Créditos e conteúdo de terceiros
 
