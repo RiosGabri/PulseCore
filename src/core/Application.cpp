@@ -1,0 +1,80 @@
+#include "core/Application.hpp"
+
+#include <SDL.h>
+
+#include <cstdlib>
+#include <iostream>
+
+namespace {
+
+constexpr int window_width = 800;
+constexpr int window_height = 600;
+
+}  // namespace
+
+Application::~Application() {
+    shutdown();
+}
+
+bool Application::initialize() {
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        std::cerr << "Falha ao inicializar a SDL: " << SDL_GetError() << '\n';
+        return false;
+    }
+
+    sdl_initialized_ = true;
+    window_ = SDL_CreateWindow(
+        "PulseCore",
+        SDL_WINDOWPOS_CENTERED,
+        SDL_WINDOWPOS_CENTERED,
+        window_width,
+        window_height,
+        SDL_WINDOW_SHOWN
+    );
+
+    if (window_ == nullptr) {
+        std::cerr << "Falha ao criar a janela: " << SDL_GetError() << '\n';
+        return false;
+    }
+
+    return true;
+}
+
+int Application::run() {
+    if (!initialize()) {
+        return EXIT_FAILURE;
+    }
+
+    bool running = true;
+    SDL_Event event;
+    int exit_code = EXIT_SUCCESS;
+
+    while (running) {
+        if (SDL_WaitEvent(&event) == 0) {
+            std::cerr << "Falha ao aguardar eventos: " << SDL_GetError() << '\n';
+            exit_code = EXIT_FAILURE;
+            break;
+        }
+
+        if (event.type == SDL_QUIT ||
+            (event.type == SDL_WINDOWEVENT &&
+             event.window.event == SDL_WINDOWEVENT_CLOSE)) {
+            running = false;
+        }
+    }
+
+    shutdown();
+    return exit_code;
+}
+
+void Application::shutdown() {
+    if (window_ != nullptr) {
+        SDL_DestroyWindow(window_);
+        window_ = nullptr;
+    }
+
+    if (sdl_initialized_) {
+        SDL_Quit();
+        sdl_initialized_ = false;
+    }
+}
