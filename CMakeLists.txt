@@ -10,6 +10,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(PulseCore
     src/core/Application.cpp
+    src/core/Input.cpp
     src/main.cpp
 )
 

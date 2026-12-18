@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/Input.hpp"
+
 struct SDL_Window;
 
 class Application {
@@ -19,4 +21,5 @@ private:
 
     SDL_Window* window_ = nullptr;
     bool sdl_initialized_ = false;
+    Input input_;
 };

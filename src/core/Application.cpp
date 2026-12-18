@@ -49,6 +49,7 @@ int Application::run() {
     int exit_code = EXIT_SUCCESS;
 
     while (running) {
+        input_.beginFrame();
         if (!processEvents(running)) {
             exit_code = EXIT_FAILURE;
             break;
@@ -66,28 +67,22 @@ bool Application::processEvents(bool& running) {
         return false;
     }
 
-    switch (event.type) {
-    case SDL_QUIT:
-        running = false;
-        break;
-    case SDL_WINDOWEVENT:
-        if (event.window.event == SDL_WINDOWEVENT_CLOSE) {
+    do {
+        input_.processEvent(event);
+
+        switch (event.type) {
+        case SDL_QUIT:
             running = false;
+            break;
+        case SDL_WINDOWEVENT:
+            if (event.window.event == SDL_WINDOWEVENT_CLOSE) {
+                running = false;
+            }
+            break;
+        default:
+            break;
         }
-        break;
-    case SDL_KEYDOWN:
-        if (event.key.repeat == 0) {
-            std::cout << "Tecla pressionada: "
-                      << SDL_GetKeyName(event.key.keysym.sym) << '\n';
-        }
-        break;
-    case SDL_KEYUP:
-        std::cout << "Tecla solta: "
-                  << SDL_GetKeyName(event.key.keysym.sym) << '\n';
-        break;
-    default:
-        break;
-    }
+    } while (SDL_PollEvent(&event) != 0);
 
     return true;
 }
